@@ -30,12 +30,7 @@ func New(app core.App, cfg *config.Config, scraper *mittag.Scraper) (*Service, e
 		pending: newPendingMedia(),
 	}
 
-	b, err := bot.New(cfg.TelegramBotToken,
-		bot.WithDefaultHandler(handler.handle),
-		bot.WithCallbackQueryDataHandler(callbackPrefix, bot.MatchTypePrefix, handler.handleCallback),
-		bot.WithWebhookSecretToken(cfg.TelegramSecret),
-		bot.WithAllowedUpdates(bot.AllowedUpdates{models.AllowedUpdateMessage, models.AllowedUpdateCallbackQuery}),
-	)
+	b, err := newBot(cfg, handler)
 	if err != nil {
 		return nil, fmt.Errorf("create telegram bot: %w", err)
 	}
@@ -46,6 +41,17 @@ func New(app core.App, cfg *config.Config, scraper *mittag.Scraper) (*Service, e
 		bot:     b,
 		handler: handler,
 	}, nil
+}
+
+// newBot builds the bot client; it exists as a variable so tests can point it
+// at a stub server (the library has no server-url config option in New).
+var newBot = func(cfg *config.Config, handler *updateHandler) (*bot.Bot, error) {
+	return bot.New(cfg.TelegramBotToken,
+		bot.WithDefaultHandler(handler.handle),
+		bot.WithCallbackQueryDataHandler(callbackPrefix, bot.MatchTypePrefix, handler.handleCallback),
+		bot.WithWebhookSecretToken(cfg.TelegramSecret),
+		bot.WithAllowedUpdates(bot.AllowedUpdates{models.AllowedUpdateMessage, models.AllowedUpdateCallbackQuery}),
+	)
 }
 
 func (s *Service) Start(ctx context.Context) error {

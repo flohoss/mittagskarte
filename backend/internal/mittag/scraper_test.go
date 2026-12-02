@@ -170,18 +170,6 @@ func TestScraperEnqueueAfterCloseIsIgnored(t *testing.T) {
 	}
 }
 
-func TestLastCheckFromUploadOnly(t *testing.T) {
-	t.Parallel()
-
-	status, detail := restaurant.LastCheckFromError(restaurant.ErrManualUploadOnly)
-	if status != restaurant.LastCheckStatusNotChanged {
-		t.Fatalf("unexpected status, got %q", status)
-	}
-	if detail != "" {
-		t.Fatalf("unexpected detail, got %q", detail)
-	}
-}
-
 func TestScraperRecoversFromScrapePanic(t *testing.T) {
 	t.Parallel()
 

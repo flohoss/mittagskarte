@@ -104,14 +104,6 @@ func (s *Scraper) EnqueueTelegramUpload(r *restaurant.Restaurant, filePath strin
 	}
 }
 
-func (s *Scraper) menuItems(restaurants []*restaurant.Restaurant) map[string]queueItem {
-	items := make(map[string]queueItem, len(restaurants))
-	for _, r := range restaurants {
-		items[r.ID] = queueItem{restaurantID: r.ID}
-	}
-	return items
-}
-
 func (s *Scraper) enqueueItemsLocked(items []queueItem) []string {
 	s.queueMu.Lock()
 	defer s.queueMu.Unlock()

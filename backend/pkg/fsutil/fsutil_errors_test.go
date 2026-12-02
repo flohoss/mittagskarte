@@ -1,6 +1,7 @@
 package fsutil
 
 import (
+	"mime/multipart"
 	"os"
 	"path/filepath"
 	"testing"
@@ -17,11 +18,7 @@ func TestLocalPathCreateError(t *testing.T) {
 		t.Fatalf("failed to create readonly dir: %v", err)
 	}
 
-	f := &filesystem.File{
-		Reader: &filesystem.BytesReader{Bytes: []byte("menu")},
-		Name:   "menu.webp",
-		Size:   4,
-	}
+	f := newMemoryMultipartFile(t, []byte("menu"), "menu.webp")
 
 	path, cleanup, err := LocalPath(f, dir)
 	if err == nil {
@@ -35,5 +32,43 @@ func TestLocalPathCreateError(t *testing.T) {
 	}
 	if cleanup != nil {
 		t.Fatal("unexpected cleanup function on error")
+	}
+}
+
+func TestLocalPathOpenError(t *testing.T) {
+	t.Parallel()
+
+	f := &filesystem.File{
+		Reader: &filesystem.MultipartReader{Header: &multipart.FileHeader{Filename: "menu.txt"}},
+		Name:   "menu.txt",
+	}
+
+	_, cleanup, err := LocalPath(f, t.TempDir())
+	if err == nil {
+		t.Fatal("expected open error, got nil")
+	}
+	if cleanup != nil {
+		t.Fatal("expected nil cleanup on open error")
+	}
+}
+
+func TestLocalPathCopyError(t *testing.T) {
+	t.Parallel()
+
+	f, spillPath := newTmpfileMultipartFile(t, []byte("menu bytes with enough payload to trigger disk spilling"))
+
+	if err := os.Remove(spillPath); err != nil {
+		t.Fatalf("failed to remove spill temp file: %v", err)
+	}
+	if err := os.Mkdir(spillPath, 0o755); err != nil {
+		t.Fatalf("failed to place directory at spill path: %v", err)
+	}
+
+	_, cleanup, err := LocalPath(f, t.TempDir())
+	if err == nil {
+		t.Fatal("expected copy error, got nil")
+	}
+	if cleanup != nil {
+		t.Fatal("expected nil cleanup on copy error")
 	}
 }

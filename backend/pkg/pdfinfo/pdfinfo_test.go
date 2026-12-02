@@ -1,6 +1,7 @@
 package pdfinfo
 
 import (
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -59,36 +60,6 @@ func TestDPIMetadata(t *testing.T) {
 
 			if got := tc.meta.DPI(); got != tc.wantDpi {
 				t.Fatalf("unexpected dpi, got %d want %d", got, tc.wantDpi)
-			}
-		})
-	}
-}
-
-func TestDpiForTargetWidthClamps(t *testing.T) {
-	t.Parallel()
-
-	tests := []struct {
-		name    string
-		widthPt float64
-		want    int
-	}{
-		{name: "zero width", widthPt: 0, want: MinDpi},
-		{name: "below min", widthPt: 10000, want: MinDpi},
-		{name: "at target", widthPt: float64(TargetWidth), want: 1},
-		{name: "above max", widthPt: 10, want: MaxDpi},
-	}
-
-	for _, tc := range tests {
-		tc := tc
-		t.Run(tc.name, func(t *testing.T) {
-			t.Parallel()
-
-			got := dpiForTargetWidth(tc.widthPt, TargetWidth, MinDpi, MaxDpi)
-			if got > MaxDpi || got < MinDpi {
-				t.Fatalf("dpi %d outside bounds [%d, %d]", got, MinDpi, MaxDpi)
-			}
-			if tc.widthPt == 0 && got != MinDpi {
-				t.Fatalf("unexpected dpi for zero width, got %d", got)
 			}
 		})
 	}
@@ -338,5 +309,76 @@ func requirePoppler(t *testing.T) {
 	}
 	if _, err := exec.LookPath("pdfimages"); err != nil {
 		t.Skip("pdfimages binary not available")
+	}
+}
+
+type badMarshaler struct{}
+
+var errMarshal = errors.New("marshal intentionally failed")
+
+func (badMarshaler) MarshalJSON() ([]byte, error) {
+	return nil, errMarshal
+}
+
+func TestEqualMarshalFailure(t *testing.T) {
+	t.Parallel()
+
+	meta := Metadata{Title: "Menü", ModDate: "D:20260101"}
+
+	if Equal(badMarshaler{}, meta) {
+		t.Fatal("unmarshalable stored value must not equal current")
+	}
+	if !Equal(meta, meta) {
+		t.Fatal("sanity: equal metadata must compare equal")
+	}
+}
+
+func TestIsPDFHandlesUnreadableFile(t *testing.T) {
+	t.Parallel()
+
+	if IsPDF(filepath.Join(t.TempDir(), "missing.menu")) {
+		t.Fatal("missing file must not be considered a PDF")
+	}
+}
+
+func TestParseIgnoresInvalidPageCount(t *testing.T) {
+	t.Parallel()
+
+	meta := parse("Pages: soon\n")
+	if meta.PageCount != 0 {
+		t.Fatalf("expected page count to stay zero, got %d", meta.PageCount)
+	}
+}
+
+func TestParseSkipsEmptyValues(t *testing.T) {
+	t.Parallel()
+
+	if meta := parse("Title:\nAuthor:   \nPages: 2\n"); meta.PageCount != 2 || meta.Title != "" {
+		t.Fatalf("expected empty title and 2 pages, got %+v", meta)
+	}
+}
+
+func TestDpiForTargetWidthClampBranches(t *testing.T) {
+	t.Parallel()
+
+	if got := dpiForTargetWidth(1, TargetWidth, MinDpi, MaxDpi); got != MaxDpi {
+		t.Fatalf("expected clamping to max dpi, got %d", got)
+	}
+	if got := dpiForTargetWidth(10000, TargetWidth, MinDpi, MaxDpi); got != MinDpi {
+		t.Fatalf("expected clamping to min dpi, got %d", got)
+	}
+	if got := dpiForTargetWidth(20, TargetWidth, MinDpi, MaxDpi); got != 200 {
+		t.Fatalf("expected unclamped dpi, got %d", got)
+	}
+	if got := clampDpi(MaxDpi - 1); got != MaxDpi-1 {
+		t.Fatalf("expected in-range dpi to pass through, got %d", got)
+	}
+}
+
+func TestMaxImageWidthPxRejectsInvalidInput(t *testing.T) {
+	t.Parallel()
+
+	if _, err := maxImageWidthPx(filepath.Join(t.TempDir(), "missing.pdf")); err == nil {
+		t.Fatal("expected error for missing file, got nil")
 	}
 }
