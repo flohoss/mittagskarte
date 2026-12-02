@@ -159,7 +159,7 @@ func (h *updateHandler) downloadMedia(ctx context.Context, b *bot.Bot, restauran
 }
 
 func (h *updateHandler) reply(ctx context.Context, b *bot.Bot, chatID int64, messageID int, text string) {
-	sendReply(ctx, b, chatID, messageID, text)
+	h.sendHTML(ctx, b, chatID, messageID, text)
 }
 
 func (h *updateHandler) greet(ctx context.Context, b *bot.Bot, chatID int64, messageID int) {

@@ -1,15 +1,12 @@
 package telegram
 
 import (
-	"context"
 	"errors"
 	"fmt"
-	"log/slog"
 	"strconv"
 
 	"github.com/flohoss/mittagskarte/internal/restaurant"
 
-	"github.com/go-telegram/bot"
 	"github.com/go-telegram/bot/models"
 )
 
@@ -51,17 +48,6 @@ func copyIDMarkup(chatID int64) models.InlineKeyboardMarkup {
 		InlineKeyboard: [][]models.InlineKeyboardButton{{
 			{Text: replyCopyID, CopyText: &models.CopyTextButton{Text: strconv.FormatInt(chatID, 10)}},
 		}},
-	}
-}
-
-func sendReply(ctx context.Context, b *bot.Bot, chatID int64, messageID int, text string) {
-	_, err := b.SendMessage(ctx, &bot.SendMessageParams{
-		ChatID:          chatID,
-		Text:            text,
-		ReplyParameters: replyParameters(messageID),
-	})
-	if err != nil {
-		slog.Error("telegram: failed to send reply", "chatID", chatID, "error", err)
 	}
 }
 
