@@ -12,20 +12,21 @@ import (
 func TestLocalPathCreateError(t *testing.T) {
 	t.Parallel()
 
-	root := t.TempDir()
-	dir := filepath.Join(root, "readonly")
-	if err := os.Mkdir(dir, 0o500); err != nil {
-		t.Fatalf("failed to create readonly dir: %v", err)
+	// A regular file as target dir makes os.Create fail with ENOTDIR, which is
+	// reliable even when running as root (root ignores permission bits).
+	file := filepath.Join(t.TempDir(), "regular")
+	if err := os.WriteFile(file, nil, 0o600); err != nil {
+		t.Fatalf("failed to create regular file: %v", err)
 	}
 
 	f := newMemoryMultipartFile(t, []byte("menu"), "menu.webp")
 
-	path, cleanup, err := LocalPath(f, dir)
+	path, cleanup, err := LocalPath(f, file)
 	if err == nil {
 		if cleanup != nil {
 			cleanup()
 		}
-		t.Fatal("expected create error in readonly dir, got nil")
+		t.Fatal("expected create error, got nil")
 	}
 	if path != "" {
 		t.Fatalf("unexpected path %q", path)
