@@ -207,7 +207,7 @@ func (c *Client) Setup() error {
 		if err != nil {
 			return fmt.Errorf("install feature %s: %w", id, err)
 		}
-		if _, ok := installRes.(*api.InstallFeatureAccepted); !ok {
+		if _, ok := installRes.(*api.InstallFeatureAcceptedHeaders); !ok {
 			return fmt.Errorf("install feature %s returned unexpected response: %T", id, installRes)
 		}
 

@@ -113,7 +113,7 @@ services:
       - ./:/app/
 
   snapotter:
-    image: snapotter/snapotter:latest
+    image: snapotter/snapotter:2.4.0@sha256:98d34cf54e4063a475cd24f8b45d9948ea35e3cd96760124f698e3bd04f21819
     restart: always
     environment:
       AUTH_ENABLED: false
