@@ -121,4 +121,30 @@ describe('useRestaurants groupedRestaurants empty states', () => {
     expect(store.hasVisibleRestaurants.value).toBe(true);
     expect(store.emptyViewReason.value).toBe(null);
   });
+
+  it('omits the remaining group when every restaurant is a favorite', async () => {
+    const { useFavorites } = await import('./useFavorites');
+    const { useRestaurants: useRestaurantsStore } = await import('./useRestaurants');
+    const { favorites } = useFavorites();
+    const store = useRestaurantsStore();
+    seedRestaurants(store, [restaurant('1', 'Alpha', 'Mitte'), restaurant('2', 'Beta', 'Sued')]);
+    favorites.value['1'] = true;
+    favorites.value['2'] = true;
+
+    store.groupBy.value = 'none-favorites';
+
+    expect(Object.keys(store.groupedRestaurants.value)).toEqual(['Favoriten']);
+  });
+
+  it('omits the single list group when nothing matches the search', async () => {
+    const { useRestaurants: useRestaurantsStore } = await import('./useRestaurants');
+    const store = useRestaurantsStore();
+    seedRestaurants(store, [restaurant('1', 'Alpha', 'Mitte')]);
+
+    store.groupBy.value = 'none';
+    store.applySearch('zzz-no-match');
+
+    expect(store.groupedRestaurants.value).toEqual({});
+    expect(store.hasVisibleRestaurants.value).toBe(false);
+  });
 });

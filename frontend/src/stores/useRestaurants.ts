@@ -402,7 +402,9 @@ export const useRestaurants = createGlobalState(() => {
     const nextRestaurants = filteredRestaurants.value;
 
     if (groupBy.value === 'none') {
-      groups.Alle = nextRestaurants;
+      if (nextRestaurants.length) {
+        groups.Alle = nextRestaurants;
+      }
       return groups;
     }
 
@@ -411,7 +413,10 @@ export const useRestaurants = createGlobalState(() => {
       if (favoriteRestaurants.length) {
         groups.Favoriten = favoriteRestaurants;
       }
-      groups.Alle = nextRestaurants.filter((restaurant) => !favorites.value[restaurant.id]);
+      const remainingRestaurants = nextRestaurants.filter((restaurant) => !favorites.value[restaurant.id]);
+      if (remainingRestaurants.length) {
+        groups.Alle = remainingRestaurants;
+      }
       return groups;
     }
 
