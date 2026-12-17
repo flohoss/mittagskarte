@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aspectRatioOf, columnCountForWidth, columnSpanFor, masonryLayout } from './masonry';
+import { aspectRatioOf, columnCountForWidth, columnSpanFor, DesktopColumns, masonryLayout, TabletColumns } from './masonry';
 
 describe('aspectRatioOf', () => {
   it('falls back to a square ratio for missing or invalid dimensions', () => {
@@ -16,19 +16,29 @@ describe('aspectRatioOf', () => {
 });
 
 describe('columnCountForWidth', () => {
-  it('uses a single column on phones and grows conservatively on desktop', () => {
+  it('uses a single column on phones and a six unit grid on desktop', () => {
     expect(columnCountForWidth(400)).toBe(1);
     expect(columnCountForWidth(Number.NaN)).toBe(1);
-    expect(columnCountForWidth(600)).toBe(2);
-    expect(columnCountForWidth(1440)).toBe(2);
-    expect(columnCountForWidth(1600)).toBe(3);
+    expect(columnCountForWidth(600)).toBe(TabletColumns);
+    expect(columnCountForWidth(900)).toBe(DesktopColumns);
+    expect(columnCountForWidth(1440)).toBe(DesktopColumns);
   });
 });
 
 describe('columnSpanFor', () => {
-  it('lets landscape menus span more columns than portrait menus', () => {
-    expect(columnSpanFor(0.4, 3)).toBe(1);
-    expect(columnSpanFor(1.7, 3)).toBe(2);
+  it('puts three portrait menus and two landscape menus next to each other', () => {
+    expect(columnSpanFor(0.4, DesktopColumns)).toBe(2);
+    expect(columnSpanFor(1.7, DesktopColumns)).toBe(3);
+    expect(DesktopColumns / columnSpanFor(0.4, DesktopColumns)).toBe(3);
+    expect(DesktopColumns / columnSpanFor(1.7, DesktopColumns)).toBe(2);
+  });
+
+  it('spans landscape menus over the full tablet row', () => {
+    expect(columnSpanFor(0.4, TabletColumns)).toBe(1);
+    expect(columnSpanFor(1.7, TabletColumns)).toBe(2);
+  });
+
+  it('never spans on a single column layout', () => {
     expect(columnSpanFor(1.7, 1)).toBe(1);
   });
 });

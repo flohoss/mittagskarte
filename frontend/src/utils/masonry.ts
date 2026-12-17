@@ -23,21 +23,27 @@ export function aspectRatioOf(width: number | null, height: number | null) {
   return width / height;
 }
 
+export const DesktopColumns = 6;
+export const TabletColumns = 2;
+
 export function columnCountForWidth(width: number) {
   if (!Number.isFinite(width) || width < 560) {
     return 1;
   }
-  if (width < 1500) {
-    return 2;
+  if (width < 900) {
+    return TabletColumns;
   }
-  return 3;
+  return DesktopColumns;
 }
 
 export function columnSpanFor(aspectRatio: number, columnCount: number) {
-  if (aspectRatio < 1) {
-    return 1;
+  if (columnCount >= DesktopColumns) {
+    return aspectRatio < 1 ? 2 : 3;
   }
-  return Math.min(2, Math.max(1, columnCount));
+  if (columnCount === TabletColumns) {
+    return aspectRatio < 1 ? 1 : 2;
+  }
+  return 1;
 }
 
 export function masonryLayout(items: readonly MasonryItem[], width: number, columnCount: number, gap: number): MasonryLayout {
