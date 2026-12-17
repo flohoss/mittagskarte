@@ -12,24 +12,24 @@
   "dependencies": {
     "@floating-ui/vue": "^2.0.1",
     "@tailwindcss/vite": "^4.3.5",
-    "@vueuse/core": "^15.0.0",
-    "@vueuse/router": "^15.0.0",
-    "daisyui": "^5.8.0",
+    "@vueuse/core": "^15.1.0",
+    "@vueuse/router": "^15.1.0",
+    "daisyui": "^5.8.3",
     "pocketbase": "^0.29.0",
     "tailwindcss": "^4.3.5",
-    "vue": "^3.5.45",
-    "vue-router": "^5.5.1"
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.3"
   },
   "devDependencies": {
-    "@iconify/json": "^2.2.557",
+    "@iconify/json": "^2.2.570",
     "@iconify/tailwind4": "^1.2.3",
     "@types/humanize-duration": "^3.27.4",
-    "@types/node": "^26.6.6",
-    "@vitejs/plugin-vue": "^6.0.11",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "^6.1.1",
     "@vue/tsconfig": "^0.9.1",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "vite": "^8.3.8",
-    "vitest": "^5.1.0",
-    "vue-tsc": "^3.3.14"
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.3"
   }
 }
