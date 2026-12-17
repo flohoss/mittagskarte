@@ -22,15 +22,18 @@ import (
 )
 
 const (
+	PreviewQuality = 80
+	FullQuality    = 85
+
 	PortraitPreviewMaxWidth  = 1200
-	LandscapePreviewMaxWidth = 600
-	PortraitFullMaxWidth     = 1200
-	LandscapeFullMaxWidth    = 1920
+	LandscapePreviewMaxWidth = 1600
+	PortraitFullMaxWidth     = 1800
+	LandscapeFullMaxWidth    = 2560
 )
 
 var (
-	PortraitPreviewSettings  = webpSettings(75, PortraitPreviewMaxWidth)
-	LandscapePreviewSettings = webpSettings(75, LandscapePreviewMaxWidth)
+	PortraitPreviewSettings  = webpSettings(PreviewQuality, PortraitPreviewMaxWidth)
+	LandscapePreviewSettings = webpSettings(PreviewQuality, LandscapePreviewMaxWidth)
 )
 
 type WebpSettings struct {
@@ -285,7 +288,7 @@ func (c *Client) ImageToWebp(ctx context.Context, sourcePath string) (Result, er
 	}
 	defer cleanup()
 
-	pipeline, err := webpPipeline(SettingsForFile(sourcePath, 85, LandscapeFullMaxWidth, PortraitFullMaxWidth))
+	pipeline, err := webpPipeline(SettingsForFile(sourcePath, FullQuality, LandscapeFullMaxWidth, PortraitFullMaxWidth))
 	if err != nil {
 		return Result{}, err
 	}

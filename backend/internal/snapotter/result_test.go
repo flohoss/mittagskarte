@@ -84,11 +84,11 @@ func TestPreviewSettingsJSONValues(t *testing.T) {
 		if parsed.Format != "webp" {
 			t.Fatalf("%s settings format, got %q want webp", name, parsed.Format)
 		}
-		if want := map[string]int{"portrait": 1200, "landscape": 600}[name]; parsed.MaxWidth != want {
+		if want := map[string]int{"portrait": PortraitPreviewMaxWidth, "landscape": LandscapePreviewMaxWidth}[name]; parsed.MaxWidth != want {
 			t.Fatalf("%s maxWidth, got %d want %d", name, parsed.MaxWidth, want)
 		}
-		if parsed.Quality != 75 {
-			t.Fatalf("%s quality, got %d want 75", name, parsed.Quality)
+		if parsed.Quality != PreviewQuality {
+			t.Fatalf("%s quality, got %d want %d", name, parsed.Quality, PreviewQuality)
 		}
 	}
 }
@@ -112,17 +112,17 @@ func TestSettingsForFilePicksWidthByOrientation(t *testing.T) {
 	t.Parallel()
 
 	landscape := writeTestImage(t, 640, 400)
-	if got, want := SettingsForFile(landscape, 85, LandscapeFullMaxWidth, PortraitFullMaxWidth), webpSettings(85, 1920); got != want {
+	if got, want := SettingsForFile(landscape, FullQuality, LandscapeFullMaxWidth, PortraitFullMaxWidth), webpSettings(FullQuality, LandscapeFullMaxWidth); got != want {
 		t.Fatalf("landscape file settings mismatch: got %s want %s", got, want)
 	}
 
 	portrait := writeTestImage(t, 400, 640)
-	if got, want := SettingsForFile(portrait, 85, LandscapeFullMaxWidth, PortraitFullMaxWidth), webpSettings(85, 1200); got != want {
+	if got, want := SettingsForFile(portrait, FullQuality, LandscapeFullMaxWidth, PortraitFullMaxWidth), webpSettings(FullQuality, PortraitFullMaxWidth); got != want {
 		t.Fatalf("portrait file settings mismatch: got %s want %s", got, want)
 	}
 
 	square := writeTestImage(t, 500, 500)
-	if got, want := SettingsForFile(square, 85, LandscapeFullMaxWidth, PortraitFullMaxWidth), webpSettings(85, 1920); got != want {
+	if got, want := SettingsForFile(square, FullQuality, LandscapeFullMaxWidth, PortraitFullMaxWidth), webpSettings(FullQuality, LandscapeFullMaxWidth); got != want {
 		t.Fatalf("square file settings mismatch: got %s want %s", got, want)
 	}
 }
@@ -131,7 +131,7 @@ func TestSettingsForFileFallsBackToPortraitOnUnreadableFile(t *testing.T) {
 	t.Parallel()
 
 	missing := t.TempDir() + "/missing.webp"
-	if got, want := SettingsForFile(missing, 85, LandscapeFullMaxWidth, PortraitFullMaxWidth), webpSettings(85, 1200); got != want {
+	if got, want := SettingsForFile(missing, FullQuality, LandscapeFullMaxWidth, PortraitFullMaxWidth), webpSettings(FullQuality, PortraitFullMaxWidth); got != want {
 		t.Fatalf("missing file settings mismatch: got %s want %s", got, want)
 	}
 
@@ -139,7 +139,7 @@ func TestSettingsForFileFallsBackToPortraitOnUnreadableFile(t *testing.T) {
 	if err := os.WriteFile(unreadable, []byte("not an image"), 0o644); err != nil {
 		t.Fatalf("failed to write garbage file: %v", err)
 	}
-	if got, want := SettingsForFile(unreadable, 85, LandscapeFullMaxWidth, PortraitFullMaxWidth), webpSettings(85, 1200); got != want {
+	if got, want := SettingsForFile(unreadable, FullQuality, LandscapeFullMaxWidth, PortraitFullMaxWidth), webpSettings(FullQuality, PortraitFullMaxWidth); got != want {
 		t.Fatalf("garbage file settings mismatch: got %s want %s", got, want)
 	}
 }
