@@ -2,8 +2,11 @@ package web
 
 import (
 	"errors"
+	"image/png"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -162,5 +165,52 @@ func TestCloseStopsPlaywrightAndAllowsReInitFailureDetection(t *testing.T) {
 	}
 	if err := w.init(); err == nil {
 		t.Fatal("expected init to fail after Close stopped playwright, got nil")
+	}
+}
+
+func TestRunScreenshotsAtDeviceScaleFactor(t *testing.T) {
+	t.Parallel()
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`<html><body><div id="menu" style="width:200px;height:100px">Menü</div></body></html>`))
+	}))
+	defer server.Close()
+
+	shotPath := filepath.Join(t.TempDir(), "menu.png")
+	w := newTestWeb(t)
+	var cssWidth int
+
+	err := w.Run(server.URL, func(page playwright.Page) error {
+		locator := page.Locator("#menu")
+		if err := locator.WaitFor(playwright.LocatorWaitForOptions{State: playwright.WaitForSelectorStateVisible}); err != nil {
+			return err
+		}
+		box, err := locator.BoundingBox()
+		if err != nil {
+			return err
+		}
+		cssWidth = int(box.Width)
+		_, err = locator.Screenshot(playwright.LocatorScreenshotOptions{
+			Path: playwright.String(shotPath),
+			Type: playwright.ScreenshotTypePng,
+		})
+		return err
+	})
+	if err != nil {
+		t.Fatalf("Run returned error: %v", err)
+	}
+
+	file, err := os.Open(shotPath)
+	if err != nil {
+		t.Fatalf("screenshot missing: %v", err)
+	}
+	defer file.Close()
+
+	config, err := png.DecodeConfig(file)
+	if err != nil {
+		t.Fatalf("failed to decode screenshot: %v", err)
+	}
+	if want := cssWidth * screenshotDeviceScaleFactor; config.Width != want {
+		t.Fatalf("screenshot width, got %d want %d for %d CSS px", config.Width, want, cssWidth)
 	}
 }

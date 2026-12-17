@@ -70,6 +70,8 @@ func (s *Web) init() error {
 	return nil
 }
 
+const screenshotDeviceScaleFactor = 2
+
 func (s *Web) Run(url string, fn func(page playwright.Page) error) error {
 	if err := s.init(); err != nil {
 		return err
@@ -80,6 +82,7 @@ func (s *Web) Run(url string, fn func(page playwright.Page) error) error {
 		BypassCSP:         playwright.Bool(true),
 		IgnoreHttpsErrors: playwright.Bool(true),
 		Locale:            playwright.String("de-DE"),
+		DeviceScaleFactor: playwright.Float(screenshotDeviceScaleFactor),
 	})
 	if err != nil {
 		return fmt.Errorf("could not create page: %v", err)
