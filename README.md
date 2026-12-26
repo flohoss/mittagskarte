@@ -254,6 +254,8 @@ The local build produces the image `mittagskarte-release`. Use `docker compose -
 
 The GitHub release workflow builds the same `release` target with Docker Bake and pushes `ghcr.io/flohoss/mittagskarte` tagged with the release tag plus `latest`, so local and CI builds stay aligned.
 
+Release tags use Calendar Versioning (`YYYY.MM.N`, e.g. `2026.12.1`).
+
 Run the image:
 
 ```sh
